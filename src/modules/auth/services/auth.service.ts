@@ -177,7 +177,12 @@ export class AuthService {
   private cookieOptions(maxAge?: number): Record<string, unknown> {
     return {
       httpOnly: true,
-      secure: this.configService.get('NODE_ENV') === 'production',
+      // Secure cookies are only stored by browsers over HTTPS. Set COOKIE_SECURE=false
+      // while testing over plain http://<ip>; remove it once nginx + SSL is in place.
+      secure:
+        this.configService.get('COOKIE_SECURE') !== undefined
+          ? this.configService.get('COOKIE_SECURE') === 'true'
+          : this.configService.get('NODE_ENV') === 'production',
       sameSite: 'strict' as const,
       ...(maxAge !== undefined ? { maxAge } : {}),
     };
